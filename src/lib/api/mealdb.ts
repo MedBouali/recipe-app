@@ -1,4 +1,4 @@
-import type { Meal, MealCategory, MealSummary } from '@/types/meal';
+import type { Meal, MealArea, MealCategory, MealIngredient, MealSummary } from '@/types/meal';
 
 const API_BASE_URL = 'https://www.themealdb.com/api/json/v1/1';
 
@@ -38,6 +38,14 @@ export async function getCategories(): Promise<MealCategory[]> {
   return data.categories ?? [];
 }
 
+export async function getAreas(): Promise<MealArea[]> {
+  return fetchMeals<MealArea>(`${API_BASE_URL}/list.php?a=list`);
+}
+
+export async function getIngredients(): Promise<MealIngredient[]> {
+  return fetchMeals<MealIngredient>(`${API_BASE_URL}/list.php?i=list`);
+}
+
 export async function getRandomMeal(): Promise<Meal | null> {
   const meals = await fetchMeals<Meal>(`${API_BASE_URL}/random.php`);
   return meals[0] ?? null;
@@ -45,6 +53,18 @@ export async function getRandomMeal(): Promise<Meal | null> {
 
 export async function getMealsByCategory(category: string): Promise<MealSummary[]> {
   const params = new URLSearchParams({ c: category });
+
+  return fetchMeals<MealSummary>(`${API_BASE_URL}/filter.php?${params.toString()}`);
+}
+
+export async function getMealsByArea(area: string): Promise<MealSummary[]> {
+  const params = new URLSearchParams({ a: area });
+
+  return fetchMeals<MealSummary>(`${API_BASE_URL}/filter.php?${params.toString()}`);
+}
+
+export async function getMealsByIngredient(ingredient: string): Promise<MealSummary[]> {
+  const params = new URLSearchParams({ i: ingredient });
 
   return fetchMeals<MealSummary>(`${API_BASE_URL}/filter.php?${params.toString()}`);
 }

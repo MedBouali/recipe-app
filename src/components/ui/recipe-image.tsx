@@ -8,9 +8,16 @@ interface RecipeImageProps {
   alt: string;
   className?: string;
   sizes?: string;
+  loading?: 'eager' | 'lazy';
 }
 
-export function RecipeImage({ src, alt, className, sizes = '100vw' }: RecipeImageProps) {
+export function RecipeImage({
+  src,
+  alt,
+  className,
+  sizes = '100vw',
+  loading = 'lazy',
+}: RecipeImageProps) {
   const [hasError, setHasError] = useState(false);
 
   const imageSrc = src && !hasError ? src : '/images/recipe-placeholder.svg';
@@ -23,6 +30,7 @@ export function RecipeImage({ src, alt, className, sizes = '100vw' }: RecipeImag
         fill
         unoptimized
         sizes={sizes}
+        loading={loading}
         className="object-cover"
         onError={() => setHasError(true)}
       />

@@ -31,6 +31,10 @@ const categories = [
   },
 ];
 
+const areas = [{ strArea: 'Italian' }, { strArea: 'Japanese' }];
+
+const ingredients = [{ strIngredient: 'Chicken' }, { strIngredient: 'Salmon' }];
+
 describe('ExploreFilters', () => {
   it('renders the search form and preserves the search query', () => {
     render(<ExploreFilters categories={categories} searchQuery="pasta" />);
@@ -63,5 +67,66 @@ describe('ExploreFilters', () => {
     render(<ExploreFilters categories={categories} />);
 
     expect(screen.getByRole('link', { name: 'All' })).toHaveAttribute('href', '/explore');
+  });
+
+  it('renders cuisine and ingredient dropdowns', () => {
+    render(<ExploreFilters categories={categories} areas={areas} ingredients={ingredients} />);
+
+    expect(screen.getByLabelText('Cuisine')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Italian' })).toBeInTheDocument();
+
+    expect(screen.getByLabelText('Main ingredient')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Salmon' })).toBeInTheDocument();
+  });
+
+  it('renders duplicate cuisine and ingredient values only once', () => {
+    render(
+      <ExploreFilters
+        categories={categories}
+        areas={[...areas, { strArea: 'Italian' }]}
+        ingredients={[...ingredients, { strIngredient: 'Chicken' }]}
+      />,
+    );
+
+    expect(screen.getAllByRole('option', { name: 'Italian' })).toHaveLength(1);
+    expect(screen.getAllByRole('option', { name: 'Chicken' })).toHaveLength(1);
+  });
+
+  it('preserves selected cuisine and ingredient values', () => {
+    render(
+      <ExploreFilters
+        categories={categories}
+        areas={areas}
+        ingredients={ingredients}
+        selectedArea="Italian"
+        selectedIngredient="Salmon"
+      />,
+    );
+
+    expect(screen.getByLabelText('Cuisine')).toHaveValue('Italian');
+    expect(screen.getByLabelText('Main ingredient')).toHaveValue('Salmon');
+  });
+
+  it('preserves other filters when selecting a category', () => {
+    render(
+      <ExploreFilters
+        categories={categories}
+        areas={areas}
+        ingredients={ingredients}
+        selectedArea="Italian"
+        selectedIngredient="Salmon"
+        searchQuery="pasta"
+      />,
+    );
+
+    const href = screen.getByRole('link', { name: 'Seafood' }).getAttribute('href') ?? '/explore';
+    const params = new URL(href, 'http://localhost').searchParams;
+
+    expect(Object.fromEntries(params)).toEqual({
+      search: 'pasta',
+      category: 'Seafood',
+      area: 'Italian',
+      ingredient: 'Salmon',
+    });
   });
 });

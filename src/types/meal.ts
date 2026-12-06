@@ -19,3 +19,11 @@ export interface Meal extends MealSummary {
   strYoutube: string | null;
   [key: string]: string | null;
 }
+
+export interface MealArea {
+  strArea: string;
+}
+
+export interface MealIngredient {
+  strIngredient: string;
+}

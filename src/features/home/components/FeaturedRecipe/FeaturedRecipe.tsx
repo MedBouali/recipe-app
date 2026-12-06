@@ -32,6 +32,7 @@ export function FeaturedRecipe({ meal }: FeaturedRecipeProps) {
           alt={meal.strMeal}
           className="min-h-64 aspect-[4/3] md:aspect-auto"
           sizes="(max-width: 768px) 100vw, 50vw"
+          loading="eager"
         />
 
         <div className="flex flex-col justify-center p-7 md:p-10">

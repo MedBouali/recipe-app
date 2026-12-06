@@ -38,6 +38,12 @@ describe('FeaturedRecipe', () => {
     );
   });
 
+  it('eagerly loads the featured image', () => {
+    render(<FeaturedRecipe meal={mockMeal} />);
+
+    expect(screen.getByRole('img', { name: mockMeal.strMeal })).toHaveAttribute('loading', 'eager');
+  });
+
   it('renders nothing when there is no featured recipe', () => {
     const { container } = render(<FeaturedRecipe meal={null} />);
 

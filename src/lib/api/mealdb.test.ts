@@ -1,6 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { getCategories, getRandomMeal, getMealsByCategory, searchMeals } from './mealdb';
+import {
+  getAreas,
+  getCategories,
+  getIngredients,
+  getMealsByArea,
+  getMealsByCategory,
+  getMealsByIngredient,
+  getRandomMeal,
+  searchMeals,
+} from './mealdb';
 
 const mockFetch = vi.fn();
 
@@ -43,6 +52,64 @@ describe('TheMealDB API', () => {
     );
   });
 
+  it('fetches available cuisine areas', async () => {
+    vi.stubGlobal('fetch', mockFetch);
+    mockFetch.mockResolvedValue(
+      mockResponse({
+        meals: [{ strArea: 'Italian' }, { strArea: 'Japanese' }],
+      }),
+    );
+
+    const areas = await getAreas();
+
+    expect(areas).toEqual([{ strArea: 'Italian' }, { strArea: 'Japanese' }]);
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.stringContaining('/list.php?a=list'),
+      expect.any(Object),
+    );
+  });
+
+  it('fetches available ingredients', async () => {
+    vi.stubGlobal('fetch', mockFetch);
+    mockFetch.mockResolvedValue(
+      mockResponse({
+        meals: [{ strIngredient: 'Chicken' }, { strIngredient: 'Salmon' }],
+      }),
+    );
+
+    const ingredients = await getIngredients();
+
+    expect(ingredients).toEqual([{ strIngredient: 'Chicken' }, { strIngredient: 'Salmon' }]);
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.stringContaining('/list.php?i=list'),
+      expect.any(Object),
+    );
+  });
+
+  it('returns meals filtered by cuisine area', async () => {
+    vi.stubGlobal('fetch', mockFetch);
+    mockFetch.mockResolvedValue(mockResponse({ meals: [] }));
+
+    await getMealsByArea('Italian');
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.stringContaining('filter.php?a=Italian'),
+      expect.any(Object),
+    );
+  });
+
+  it('returns meals filtered by main ingredient', async () => {
+    vi.stubGlobal('fetch', mockFetch);
+    mockFetch.mockResolvedValue(mockResponse({ meals: [] }));
+
+    await getMealsByIngredient('Chicken');
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.stringContaining('filter.php?i=Chicken'),
+      expect.any(Object),
+    );
+  });
+
   it('returns a random meal', async () => {
     vi.stubGlobal('fetch', mockFetch);
     mockFetch.mockResolvedValue(
@@ -75,7 +142,7 @@ describe('TheMealDB API', () => {
     expect(meals).toEqual([]);
   });
 
-  it('encodes category and search query parameters', async () => {
+  it('encodes category, area, ingredient, and search parameters', async () => {
     vi.stubGlobal('fetch', mockFetch);
     mockFetch.mockResolvedValue(mockResponse({ meals: [] }));
 
@@ -83,6 +150,20 @@ describe('TheMealDB API', () => {
 
     expect(mockFetch).toHaveBeenCalledWith(
       expect.stringContaining('c=Seafood+%26+Fish'),
+      expect.any(Object),
+    );
+
+    await getMealsByArea('South East Asian');
+
+    expect(mockFetch).toHaveBeenLastCalledWith(
+      expect.stringContaining('a=South+East+Asian'),
+      expect.any(Object),
+    );
+
+    await getMealsByIngredient('Chicken Breast');
+
+    expect(mockFetch).toHaveBeenLastCalledWith(
+      expect.stringContaining('i=Chicken+Breast'),
       expect.any(Object),
     );
 
