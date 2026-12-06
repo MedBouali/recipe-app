@@ -1,0 +1,10 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+  <rect width="600" height="400" fill="#FAF7F2"/>
+  <circle cx="300" cy="190" r="105" fill="#E9B872" opacity=".35"/>
+  <circle cx="300" cy="190" r="75" fill="#FFFFFF"/>
+  <path d="M260 200 Q300 140 340 200 Q300 245 260 200" fill="#E56B45"/>
+  <circle cx="285" cy="185" r="7" fill="#66856B"/>
+  <circle cx="315" cy="205" r="7" fill="#66856B"/>
+  <text x="300" y="330" text-anchor="middle" font-family="Arial" font-size="20" fill="#817D76">Savorly</text>
+</svg>
