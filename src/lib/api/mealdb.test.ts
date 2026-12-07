@@ -9,6 +9,7 @@ import {
   getMealsByIngredient,
   getRandomMeal,
   searchMeals,
+  getMealById,
 } from './mealdb';
 
 const mockFetch = vi.fn();
@@ -180,5 +181,47 @@ describe('TheMealDB API', () => {
     mockFetch.mockResolvedValue(mockResponse({}, 500));
 
     await expect(searchMeals('chicken')).rejects.toThrow('TheMealDB request failed: 500');
+  });
+});
+
+describe('getMealById', () => {
+  it('fetches a recipe by ID', async () => {
+    const meal = {
+      idMeal: '52772',
+      strMeal: 'Teriyaki Chicken Casserole',
+      strMealThumb: 'https://example.com/meal.jpg',
+      strCategory: 'Chicken',
+      strArea: 'Japanese',
+      strInstructions: 'Cook the chicken.',
+      strTags: null,
+      strYoutube: null,
+    };
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ meals: [meal] }),
+      }),
+    );
+
+    await expect(getMealById('52772')).resolves.toEqual(meal);
+
+    expect(fetch).toHaveBeenCalledWith(
+      'https://www.themealdb.com/api/json/v1/1/lookup.php?i=52772',
+      { next: { revalidate: 3600 } },
+    );
+  });
+
+  it('returns null when the recipe does not exist', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ meals: null }),
+      }),
+    );
+
+    await expect(getMealById('invalid')).resolves.toBeNull();
   });
 });

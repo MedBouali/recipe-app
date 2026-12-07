@@ -74,3 +74,10 @@ export async function searchMeals(query: string): Promise<MealSummary[]> {
 
   return fetchMeals<MealSummary>(`${API_BASE_URL}/search.php?${params.toString()}`);
 }
+
+export async function getMealById(id: string): Promise<Meal | null> {
+  const params = new URLSearchParams({ i: id });
+  const meals = await fetchMeals<Meal>(`${API_BASE_URL}/lookup.php?${params.toString()}`);
+
+  return meals[0] ?? null;
+}
