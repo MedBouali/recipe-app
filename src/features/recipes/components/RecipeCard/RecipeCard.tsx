@@ -6,25 +6,38 @@ import type { MealSummary } from '@/types/meal';
 
 interface RecipeCardProps {
   meal: MealSummary;
+  layout?: 'grid' | 'list';
 }
 
-export function RecipeCard({ meal }: RecipeCardProps) {
+export function RecipeCard({ meal, layout = 'grid' }: RecipeCardProps) {
+  const isList = layout === 'list';
+
   return (
-    <article className="group">
-      <Card className="overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover">
+    <article className="h-full">
+      <Card
+        className={`group h-full overflow-hidden transition-all duration-300 hover:shadow-card-hover ${
+          isList ? 'flex flex-col sm:flex-row' : ''
+        }`}
+      >
         <Link
           href={`/recipes/${meal.idMeal}`}
           aria-label={`View recipe: ${meal.strMeal}`}
-          className="block"
+          className={isList ? 'flex flex-1 flex-col sm:flex-row' : 'block'}
         >
           <RecipeImage
             src={meal.strMealThumb}
             alt={meal.strMeal}
-            className="aspect-[4/3] w-full"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className={
+              isList ? 'aspect-[4/3] w-full sm:aspect-auto sm:w-56' : 'aspect-[4/3] w-full'
+            }
+            sizes={
+              isList
+                ? '(max-width: 640px) 100vw, 224px'
+                : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'
+            }
           />
 
-          <div className="p-4">
+          <div className="flex flex-1 flex-col justify-center p-4">
             <h2 className="line-clamp-2 text-base font-semibold text-foreground transition-colors group-hover:text-primary sm:text-lg">
               {meal.strMeal}
             </h2>

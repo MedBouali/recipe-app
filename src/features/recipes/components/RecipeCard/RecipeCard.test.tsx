@@ -44,4 +44,15 @@ describe('RecipeCard', () => {
 
     expect(screen.getByAltText(meal.strMeal)).toBeInTheDocument();
   });
+
+  it('supports list layout', () => {
+    const { container } = render(<RecipeCard meal={meal} layout="list" />);
+
+    expect(container.querySelector('article')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', {
+        name: `View recipe: ${meal.strMeal}`,
+      }),
+    ).toBeInTheDocument();
+  });
 });
