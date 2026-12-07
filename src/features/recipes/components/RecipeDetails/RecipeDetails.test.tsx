@@ -1,0 +1,71 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import type { Meal } from '@/types/meal';
+import { RecipeDetails } from './RecipeDetails';
+
+const meal = {
+  idMeal: '52772',
+  strMeal: 'Teriyaki Chicken Casserole',
+  strMealThumb: 'https://example.com/teriyaki.jpg',
+  strCategory: 'Chicken',
+  strArea: 'Japanese',
+  strInstructions: 'Prepare the chicken.\nCook the chicken.',
+  strTags: 'Easy,Dinner',
+  strYoutube: 'https://www.youtube.com/watch?v=example',
+  strIngredient1: 'Chicken',
+  strIngredient2: 'Soy Sauce',
+  strIngredient3: '',
+  strMeasure1: '500g',
+  strMeasure2: '2 tbsp',
+  strMeasure3: '',
+} as Meal;
+
+describe('RecipeDetails', () => {
+  it('renders the recipe name and information', () => {
+    render(<RecipeDetails meal={meal} />);
+
+    expect(screen.getByRole('heading', { name: meal.strMeal })).toBeInTheDocument();
+
+    expect(screen.getAllByText('Chicken')).toHaveLength(2);
+    expect(screen.getByText('Japanese')).toBeInTheDocument();
+  });
+
+  it('renders ingredients with their measurements', () => {
+    render(<RecipeDetails meal={meal} />);
+
+    expect(screen.getByText('Soy Sauce')).toBeInTheDocument();
+    expect(screen.getByText('500g')).toBeInTheDocument();
+    expect(screen.getByText('2 tbsp')).toBeInTheDocument();
+  });
+
+  it('does not render empty ingredients', () => {
+    render(<RecipeDetails meal={meal} />);
+
+    expect(screen.queryByText('As needed')).not.toBeInTheDocument();
+  });
+
+  it('renders the cooking instructions', () => {
+    render(<RecipeDetails meal={meal} />);
+
+    expect(screen.getByText(/prepare the chicken/i)).toBeInTheDocument();
+    expect(screen.getByText(/cook the chicken/i)).toBeInTheDocument();
+  });
+
+  it('renders a YouTube link when available', () => {
+    render(<RecipeDetails meal={meal} />);
+
+    expect(screen.getByRole('link', { name: /watch the cooking tutorial/i })).toHaveAttribute(
+      'href',
+      meal.strYoutube,
+    );
+  });
+
+  it('does not render a YouTube link when unavailable', () => {
+    render(<RecipeDetails meal={{ ...meal, strYoutube: null }} />);
+
+    expect(
+      screen.queryByRole('link', { name: /watch the cooking tutorial/i }),
+    ).not.toBeInTheDocument();
+  });
+});
