@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import type { Meal } from '@/types/meal';
@@ -26,9 +26,12 @@ describe('RecipeDetails', () => {
     render(<RecipeDetails meal={meal} />);
 
     expect(screen.getByRole('heading', { name: meal.strMeal })).toBeInTheDocument();
+    expect(screen.getByAltText(meal.strMeal)).toBeInTheDocument();
 
     expect(screen.getAllByText('Chicken')).toHaveLength(2);
     expect(screen.getByText('Japanese')).toBeInTheDocument();
+    expect(screen.getByText('Easy')).toBeInTheDocument();
+    expect(screen.getByText('Dinner')).toBeInTheDocument();
   });
 
   it('renders ingredients with their measurements', () => {
@@ -43,6 +46,9 @@ describe('RecipeDetails', () => {
     render(<RecipeDetails meal={meal} />);
 
     expect(screen.queryByText('As needed')).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole('list', { name: 'Ingredients' })).getAllByRole('listitem'),
+    ).toHaveLength(2);
   });
 
   it('renders the cooking instructions', () => {
@@ -50,6 +56,15 @@ describe('RecipeDetails', () => {
 
     expect(screen.getByText(/prepare the chicken/i)).toBeInTheDocument();
     expect(screen.getByText(/cook the chicken/i)).toBeInTheDocument();
+  });
+
+  it('provides a link back to Explore', () => {
+    render(<RecipeDetails meal={meal} />);
+
+    expect(screen.getByRole('link', { name: /back to explore/i })).toHaveAttribute(
+      'href',
+      '/explore',
+    );
   });
 
   it('renders a YouTube link when available', () => {

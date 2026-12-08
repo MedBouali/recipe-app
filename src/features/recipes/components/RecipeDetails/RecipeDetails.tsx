@@ -1,4 +1,7 @@
+import Link from 'next/link';
+
 import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { RecipeImage } from '@/components/ui/recipe-image';
 import type { Meal } from '@/types/meal';
@@ -21,9 +24,19 @@ function getIngredients(meal: Meal) {
 
 export function RecipeDetails({ meal }: RecipeDetailsProps) {
   const ingredients = getIngredients(meal);
+  const tags = meal.strTags?.split(',').map((tag) => tag.trim()).filter(Boolean) ?? [];
+  const instructions = meal.strInstructions
+    .split(/\r?\n+/)
+    .map((instruction) => instruction.trim())
+    .filter(Boolean);
 
   return (
     <article className="space-y-10">
+      <Link href="/explore" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+        <span aria-hidden="true">&larr;</span>
+        Back to Explore
+      </Link>
+
       <header className="grid gap-8 lg:grid-cols-2 lg:items-center">
         <div className="overflow-hidden rounded-card">
           <RecipeImage
@@ -44,11 +57,11 @@ export function RecipeDetails({ meal }: RecipeDetailsProps) {
             {meal.strMeal}
           </h1>
 
-          {meal.strTags && (
+          {tags.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2">
-              {meal.strTags.split(',').map((tag) => (
-                <Badge key={tag.trim()} variant="outline">
-                  {tag.trim()}
+              {tags.map((tag) => (
+                <Badge key={tag} variant="outline">
+                  {tag}
                 </Badge>
               ))}
             </div>
@@ -67,17 +80,21 @@ export function RecipeDetails({ meal }: RecipeDetailsProps) {
           </CardHeader>
 
           <CardContent>
-            <ul className="space-y-4">
-              {ingredients.map(({ ingredient, measure }, index) => (
-                <li
-                  key={`${ingredient}-${index}`}
-                  className="flex items-start justify-between gap-4 border-b border-border pb-3 last:border-0"
-                >
-                  <span className="font-medium text-foreground">{ingredient}</span>
-                  <span className="text-right text-sm text-muted">{measure || 'As needed'}</span>
-                </li>
-              ))}
-            </ul>
+            {ingredients.length > 0 ? (
+              <ul aria-label="Ingredients" className="space-y-4">
+                {ingredients.map(({ ingredient, measure }, index) => (
+                  <li
+                    key={`${ingredient}-${index}`}
+                    className="flex items-start justify-between gap-4 border-b border-border pb-3 last:border-0"
+                  >
+                    <span className="font-medium text-foreground">{ingredient}</span>
+                    <span className="text-right text-sm text-muted">{measure || 'As needed'}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted">No ingredients are available for this recipe.</p>
+            )}
           </CardContent>
         </Card>
 
@@ -87,9 +104,15 @@ export function RecipeDetails({ meal }: RecipeDetailsProps) {
           </CardHeader>
 
           <CardContent>
-            <p className="whitespace-pre-line text-sm leading-8 text-muted">
-              {meal.strInstructions}
-            </p>
+            {instructions.length > 0 ? (
+              <ol className="list-decimal space-y-4 pl-5 text-sm leading-7 text-muted marker:font-semibold marker:text-primary">
+                {instructions.map((instruction, index) => (
+                  <li key={`${index}-${instruction}`}>{instruction}</li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-sm text-muted">No cooking instructions are available.</p>
+            )}
           </CardContent>
         </Card>
       </div>

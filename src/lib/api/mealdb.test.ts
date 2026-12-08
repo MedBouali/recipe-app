@@ -224,4 +224,16 @@ describe('getMealById', () => {
 
     await expect(getMealById('invalid')).resolves.toBeNull();
   });
+
+  it('throws when the recipe lookup request fails', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 503,
+      }),
+    );
+
+    await expect(getMealById('52772')).rejects.toThrow('TheMealDB request failed: 503');
+  });
 });
