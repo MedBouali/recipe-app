@@ -1,10 +1,21 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Heart, Search, Utensils } from 'lucide-react';
+import { signOut } from 'next-auth/react';
+import { Heart, Search, Utensils, LogOut, User } from 'lucide-react';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils/cn';
+
+interface HeaderProps {
+  user: {
+    name?: string | null;
+    email?: string | null;
+    image?: string | null;
+  } | null;
+}
 
 const navigation = [
   { label: 'Home', href: '/' },
@@ -12,7 +23,7 @@ const navigation = [
   { label: 'My Cookbook', href: '/favorites' },
 ];
 
-export function Header() {
+export function Header({ user }: HeaderProps) {
   const pathname = usePathname();
 
   return (
@@ -71,6 +82,47 @@ export function Header() {
           >
             <Heart size={18} />
           </Link>
+
+          {user ? (
+            <details className="relative">
+              <summary
+                aria-label="User menu"
+                className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full border border-border bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden"
+              >
+                {user.image ? (
+                  <Image
+                    src={user.image}
+                    alt=""
+                    width={40}
+                    height={40}
+                    className="size-10 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="flex size-10 items-center justify-center rounded-full bg-secondary text-foreground">
+                    <User size={18} />
+                  </span>
+                )}
+              </summary>
+
+              <div className="absolute right-0 top-full z-50 mt-2 min-w-48 rounded-xl border border-border bg-surface p-3 shadow-card">
+                <p className="truncate px-2 py-1 text-center text-sm font-medium text-foreground">
+                  {user.name ?? user.email ?? 'User'}
+                </p>
+                <Button
+                  variant="ghost"
+                  className="mt-1 w-full justify-start"
+                  onClick={() => signOut({ redirectTo: '/' })}
+                >
+                  <LogOut size={18} />
+                  Log out
+                </Button>
+              </div>
+            </details>
+          ) : (
+            <Link href="/login" className={cn(buttonVariants({ size: 'md' }), 'h-10')}>
+              Login
+            </Link>
+          )}
         </div>
       </div>
     </header>
