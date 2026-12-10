@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 
 import { Card } from '@/components/ui/card';
@@ -7,9 +8,10 @@ import type { MealSummary } from '@/types/meal';
 interface RecipeCardProps {
   meal: MealSummary;
   layout?: 'grid' | 'list';
+  action?: ReactNode;
 }
 
-export function RecipeCard({ meal, layout = 'grid' }: RecipeCardProps) {
+export function RecipeCard({ meal, layout = 'grid', action }: RecipeCardProps) {
   const isList = layout === 'list';
 
   return (
@@ -45,6 +47,10 @@ export function RecipeCard({ meal, layout = 'grid' }: RecipeCardProps) {
             <p className="mt-2 text-sm text-muted">View recipe</p>
           </div>
         </Link>
+
+        {action && (
+          <div className={`px-4 pb-4 ${isList ? 'sm:flex sm:items-center' : ''}`}>{action}</div>
+        )}
       </Card>
     </article>
   );

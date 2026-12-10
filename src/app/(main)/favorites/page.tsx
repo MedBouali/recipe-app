@@ -1,13 +1,17 @@
 import { requireAuth } from '@/lib/auth/require-auth';
+import { getFavoritesForUser } from '@/lib/api/mockapi';
+import { FavoritesContent } from '@/features/favorites/components/FavoritesContent';
 
 export default async function FavoritesPage() {
   const session = await requireAuth('/favorites');
 
-  return (
-    <main className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold">My Favorites</h1>
+  let favorites = null;
 
-      <p className="mt-4 text-muted">Welcome, {session.user.name ?? 'User'}!</p>
-    </main>
-  );
+  try {
+    favorites = await getFavoritesForUser(session.user.id);
+  } catch (error) {
+    console.error('Failed to load favorites:', error);
+  }
+
+  return <FavoritesContent favorites={favorites} />;
 }
