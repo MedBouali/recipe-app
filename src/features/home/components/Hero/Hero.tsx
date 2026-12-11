@@ -1,13 +1,17 @@
 import Link from 'next/link';
 import { ArrowRight, Search } from 'lucide-react';
 
-export function Hero() {
+interface HeroProps {
+  userName?: string | null;
+}
+
+export function Hero({ userName }: HeroProps) {
   return (
     <section className="relative overflow-hidden bg-cream">
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 py-16 md:grid-cols-2 md:py-24 lg:px-8">
         <div className="max-w-xl">
           <span className="mb-5 inline-flex rounded-full bg-secondary/20 px-4 py-2 text-sm font-semibold text-primary-dark">
-            ✨ Discover your next favorite meal
+            ✨ {userName ? `Welcome back, ${userName}!` : 'Discover your next favorite meal'}
           </span>
 
           <h1 className="text-4xl font-bold leading-tight tracking-tight md:text-5xl lg:text-6xl">

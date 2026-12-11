@@ -14,6 +14,18 @@ describe('Hero', () => {
     ).toBeInTheDocument();
   });
 
+  it('welcomes the signed-in user by name', () => {
+    render(<Hero userName="Test Cook" />);
+
+    expect(screen.getByText('✨ Welcome back, Test Cook!')).toBeInTheDocument();
+  });
+
+  it('keeps the generic welcome message when no user is signed in', () => {
+    render(<Hero />);
+
+    expect(screen.getByText('✨ Discover your next favorite meal')).toBeInTheDocument();
+  });
+
   it('renders the recipe search form', () => {
     render(<Hero />);
 

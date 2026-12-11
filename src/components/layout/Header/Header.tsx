@@ -127,9 +127,17 @@ export function Header({ user }: HeaderProps) {
               </summary>
 
               <div className="absolute right-0 top-full z-50 mt-2 min-w-48 rounded-xl border border-border bg-surface p-3 shadow-card">
-                <p className="truncate px-2 py-1 text-center text-sm font-medium text-foreground">
+                <p className="truncate px-2 py-2 text-center text-sm font-medium text-foreground">
                   {user.name ?? user.email ?? 'User'}
                 </p>
+                <hr className="my-2 border-border" />
+                <Link
+                  href="/profile"
+                  className={cn(buttonVariants({ variant: 'ghost' }), 'mt-1 w-full justify-start')}
+                >
+                  <User size={18} />
+                  View profile
+                </Link>
                 <Button
                   variant="ghost"
                   className="mt-1 w-full justify-start"

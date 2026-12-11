@@ -18,6 +18,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
 
         token.mockApiUserId = mockApiUser.id;
+        token.authProvider = account.provider;
       }
 
       return token;
@@ -26,6 +27,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     session({ session, token }) {
       if (session.user && typeof token.mockApiUserId === 'string') {
         session.user.id = token.mockApiUserId;
+      }
+
+      if (session.user && typeof token.authProvider === 'string') {
+        session.user.provider = token.authProvider;
       }
 
       return session;

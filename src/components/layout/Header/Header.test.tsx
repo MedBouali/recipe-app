@@ -84,6 +84,19 @@ describe('Header', () => {
     );
   });
 
+  it('links to the profile from the user menu', () => {
+    mockPathname.mockReturnValue('/');
+
+    render(<Header user={{ name: 'Test User' }} />);
+
+    openUserMenu();
+
+    expect(screen.getByRole('link', { name: 'View profile' })).toHaveAttribute(
+      'href',
+      '/profile',
+    );
+  });
+
   it('shows only the user avatar until the user menu is opened', async () => {
     mockPathname.mockReturnValue('/');
 
