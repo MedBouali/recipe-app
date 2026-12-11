@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Recipe App',
-    template: '%s | Recipe App',
+    default: 'Savorly',
+    template: '%s | Savorly',
   },
   description: 'Discover, explore and save your favorite recipes.',
 };
