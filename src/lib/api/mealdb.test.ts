@@ -130,7 +130,7 @@ describe('TheMealDB API', () => {
     expect(meal?.idMeal).toBe('52772');
     expect(mockFetch).toHaveBeenCalledWith(
       expect.stringContaining('/random.php'),
-      expect.any(Object),
+      { cache: 'no-store' },
     );
   });
 

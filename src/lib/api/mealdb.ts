@@ -10,10 +10,11 @@ interface CategoriesResponse {
   categories: MealCategory[];
 }
 
-async function fetchMeals<T>(url: string): Promise<T[]> {
-  const response = await fetch(url, {
-    next: { revalidate: 3600 },
-  });
+async function fetchMeals<T>(
+  url: string,
+  options: RequestInit = { next: { revalidate: 3600 } },
+): Promise<T[]> {
+  const response = await fetch(url, options);
 
   if (!response.ok) {
     throw new Error(`TheMealDB request failed: ${response.status}`);
@@ -47,7 +48,7 @@ export async function getIngredients(): Promise<MealIngredient[]> {
 }
 
 export async function getRandomMeal(): Promise<Meal | null> {
-  const meals = await fetchMeals<Meal>(`${API_BASE_URL}/random.php`);
+  const meals = await fetchMeals<Meal>(`${API_BASE_URL}/random.php`, { cache: 'no-store' });
   return meals[0] ?? null;
 }
 

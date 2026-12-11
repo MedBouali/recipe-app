@@ -1,6 +1,7 @@
 import { auth } from '@/auth';
 import { Hero } from '@/features/home/components/Hero/Hero';
 import { FeaturedRecipe } from '@/features/home/components/FeaturedRecipe/FeaturedRecipe';
+import { RandomMeal } from '@/features/home/components/RandomMeal/RandomMeal';
 import { CategorySection } from '@/features/home/components/CategorySection/CategorySection';
 
 import { getCategories, getRandomMeal } from '@/lib/api/mealdb';
@@ -21,6 +22,8 @@ export default async function HomePage() {
       <Hero userName={userName} />
 
       <FeaturedRecipe meal={featuredMeal} />
+
+      <RandomMeal />
 
       <CategorySection categories={categories} />
     </>
