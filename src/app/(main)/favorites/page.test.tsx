@@ -29,7 +29,7 @@ vi.mock('@/lib/auth/require-auth', () => ({
 }));
 
 vi.mock('@/features/favorites/actions', () => ({
-  removeFavoriteAction: vi.fn(),
+  toggleFavoriteAction: vi.fn(),
 }));
 
 const favorite: Favorite = {

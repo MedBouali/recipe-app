@@ -12,9 +12,10 @@ type ViewMode = 'grid' | 'list';
 
 interface RecipeGridProps {
   meals: MealSummary[];
+  favoriteRecipeIds?: string[];
 }
 
-export function RecipeGrid({ meals }: RecipeGridProps) {
+export function RecipeGrid({ meals, favoriteRecipeIds = [] }: RecipeGridProps) {
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
 
@@ -91,7 +92,12 @@ export function RecipeGrid({ meals }: RecipeGridProps) {
         }
       >
         {sortedMeals.map((meal) => (
-          <RecipeCard key={meal.idMeal} meal={meal} layout={viewMode} />
+          <RecipeCard
+            key={meal.idMeal}
+            meal={meal}
+            layout={viewMode}
+            isFavorite={favoriteRecipeIds.includes(meal.idMeal)}
+          />
         ))}
       </div>
     </section>

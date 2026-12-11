@@ -112,6 +112,21 @@ describe('Header', () => {
     expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
   });
 
+  it('falls back to the default icon when the user image URL is invalid', () => {
+    mockPathname.mockReturnValue('/');
+
+    render(
+      <Header
+        user={{
+          name: 'Test User',
+          image: 'Admoneo nam unde carbo.',
+        }}
+      />,
+    );
+
+    expect(screen.queryByTestId('user-avatar')).not.toBeInTheDocument();
+  });
+
   it('signs out when the user selects Log out', async () => {
     mockPathname.mockReturnValue('/');
 

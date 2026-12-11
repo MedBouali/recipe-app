@@ -1,17 +1,17 @@
-import type { ReactNode } from 'react';
 import Link from 'next/link';
 
 import { Card } from '@/components/ui/card';
 import { RecipeImage } from '@/components/ui/recipe-image';
+import { FavoriteButton } from '@/features/favorites/components/FavoriteButton';
 import type { MealSummary } from '@/types/meal';
 
 interface RecipeCardProps {
   meal: MealSummary;
   layout?: 'grid' | 'list';
-  action?: ReactNode;
+  isFavorite?: boolean;
 }
 
-export function RecipeCard({ meal, layout = 'grid', action }: RecipeCardProps) {
+export function RecipeCard({ meal, layout = 'grid', isFavorite = false }: RecipeCardProps) {
   const isList = layout === 'list';
 
   return (
@@ -48,9 +48,16 @@ export function RecipeCard({ meal, layout = 'grid', action }: RecipeCardProps) {
           </div>
         </Link>
 
-        {action && (
-          <div className={`px-4 pb-4 ${isList ? 'sm:flex sm:items-center' : ''}`}>{action}</div>
-        )}
+        <div className={`px-4 pb-4 ${isList ? 'sm:flex sm:items-center' : ''}`}>
+          <FavoriteButton
+            recipe={{
+              recipeId: meal.idMeal,
+              recipeImage: meal.strMealThumb,
+              recipeName: meal.strMeal,
+            }}
+            initialIsFavorite={isFavorite}
+          />
+        </div>
       </Card>
     </article>
   );

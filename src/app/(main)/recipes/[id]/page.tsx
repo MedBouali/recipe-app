@@ -1,8 +1,10 @@
+import { auth } from '@/auth';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { buttonVariants } from '@/components/ui/button';
 import { RecipeDetails } from '@/features/recipes/components/RecipeDetails';
+import { getFavoritesForUser } from '@/lib/api/mockapi';
 import { getMealById } from '@/lib/api/mealdb';
 
 interface RecipePageProps {
@@ -46,9 +48,21 @@ export default async function RecipePage({ params }: RecipePageProps) {
     notFound();
   }
 
+  const session = await auth();
+  let isFavorite = false;
+
+  if (session?.user.id) {
+    try {
+      const favorites = await getFavoritesForUser(session.user.id);
+      isFavorite = favorites.some((favorite) => favorite.recipeId === meal.idMeal);
+    } catch (error) {
+      console.error('Failed to load favorite recipe status:', error);
+    }
+  }
+
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <RecipeDetails meal={meal} />
+      <RecipeDetails meal={meal} isFavorite={isFavorite} />
     </main>
   );
 }

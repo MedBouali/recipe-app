@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { removeFavoriteAction } from '@/features/favorites/actions';
+import { toggleFavoriteAction } from '@/features/favorites/actions';
 import type { Favorite } from '@/types/favorite';
 import { FavoriteRecipeCard } from './FavoriteRecipeCard';
 
@@ -21,7 +21,7 @@ vi.mock('next/link', () => ({
 }));
 
 vi.mock('@/features/favorites/actions', () => ({
-  removeFavoriteAction: vi.fn(),
+  toggleFavoriteAction: vi.fn(),
 }));
 
 const favorite: Favorite = {
@@ -36,7 +36,7 @@ const favorite: Favorite = {
 
 describe('FavoriteRecipeCard', () => {
   beforeEach(() => {
-    vi.mocked(removeFavoriteAction).mockReset();
+    vi.mocked(toggleFavoriteAction).mockReset();
   });
 
   it('renders the recipe card link, image, and an accessible remove action', () => {
@@ -53,18 +53,26 @@ describe('FavoriteRecipeCard', () => {
 
   it('calls the server action to remove a favorite', async () => {
     const user = userEvent.setup();
-    vi.mocked(removeFavoriteAction).mockResolvedValue({ success: true });
+    vi.mocked(toggleFavoriteAction).mockResolvedValue({
+      status: 'success',
+      isFavorite: false,
+      message: 'Removed from your cookbook.',
+    });
 
     render(<FavoriteRecipeCard favorite={favorite} />);
     await user.click(screen.getByRole('button', { name: 'Remove Teriyaki Chicken from favorites' }));
 
-    expect(removeFavoriteAction).toHaveBeenCalledWith(favorite.id);
+    expect(toggleFavoriteAction).toHaveBeenCalledWith({
+      recipeId: favorite.recipeId,
+      recipeImage: favorite.recipeImage,
+      recipeName: favorite.recipeName,
+    });
   });
 
   it('announces an error when removal fails', async () => {
     const user = userEvent.setup();
-    vi.mocked(removeFavoriteAction).mockResolvedValue({
-      success: false,
+    vi.mocked(toggleFavoriteAction).mockResolvedValue({
+      status: 'error',
       message: 'Please try again.',
     });
 

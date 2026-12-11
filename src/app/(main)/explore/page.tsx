@@ -1,5 +1,7 @@
+import { auth } from '@/auth';
 import { ExploreFilters } from '@/features/recipes/components/ExploreFilters/ExploreFilters';
 import { RecipeGrid } from '@/features/recipes/components/RecipeGrid/RecipeGrid';
+import { getFavoritesForUser } from '@/lib/api/mockapi';
 import {
   getAreas,
   getCategories,
@@ -86,6 +88,19 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
 
   const meals = mealsResult.status === 'fulfilled' ? mealsResult.value : [];
 
+  const session = await auth();
+  let favoriteRecipeIds: string[] = [];
+
+  if (session?.user.id) {
+    try {
+      favoriteRecipeIds = (await getFavoritesForUser(session.user.id)).map(
+        (favorite) => favorite.recipeId,
+      );
+    } catch (error) {
+      console.error('Failed to load favorite recipe IDs:', error);
+    }
+  }
+
   const heading = filters.searchQuery
     ? `Results for "${filters.searchQuery}"`
     : filters.category
@@ -147,7 +162,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
             <p className="mt-2 text-sm text-muted">Please try again in a moment.</p>
           </div>
         ) : (
-          <RecipeGrid meals={meals} />
+          <RecipeGrid meals={meals} favoriteRecipeIds={favoriteRecipeIds} />
         )}
       </section>
     </div>

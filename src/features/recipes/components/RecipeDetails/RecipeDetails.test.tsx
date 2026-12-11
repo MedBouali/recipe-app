@@ -1,8 +1,12 @@
 import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { Meal } from '@/types/meal';
 import { RecipeDetails } from './RecipeDetails';
+
+vi.mock('@/features/favorites/actions', () => ({
+  toggleFavoriteAction: vi.fn(),
+}));
 
 const meal = {
   idMeal: '52772',
@@ -26,12 +30,23 @@ describe('RecipeDetails', () => {
     render(<RecipeDetails meal={meal} />);
 
     expect(screen.getByRole('heading', { name: meal.strMeal })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: `Add ${meal.strMeal} to favorites` }),
+    ).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByAltText(meal.strMeal)).toBeInTheDocument();
 
     expect(screen.getAllByText('Chicken')).toHaveLength(2);
     expect(screen.getByText('Japanese')).toBeInTheDocument();
     expect(screen.getByText('Easy')).toBeInTheDocument();
     expect(screen.getByText('Dinner')).toBeInTheDocument();
+  });
+
+  it('renders the favorite state on the recipe details page', () => {
+    render(<RecipeDetails meal={meal} isFavorite />);
+
+    expect(
+      screen.getByRole('button', { name: `Remove ${meal.strMeal} from favorites` }),
+    ).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('renders ingredients with their measurements', () => {

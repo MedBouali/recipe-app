@@ -16,6 +16,10 @@ vi.mock('next/link', () => ({
   ),
 }));
 
+vi.mock('@/features/favorites/actions', () => ({
+  toggleFavoriteAction: vi.fn(),
+}));
+
 const meal = {
   idMeal: '52772',
   strMeal: 'Teriyaki Chicken Casserole',
@@ -43,6 +47,21 @@ describe('RecipeCard', () => {
     render(<RecipeCard meal={meal} />);
 
     expect(screen.getByAltText(meal.strMeal)).toBeInTheDocument();
+  });
+
+  it('renders the add-to-favorites control and supports an existing favorite', () => {
+    const { unmount } = render(<RecipeCard meal={meal} />);
+
+    expect(
+      screen.getByRole('button', { name: `Add ${meal.strMeal} to favorites` }),
+    ).toHaveAttribute('aria-pressed', 'false');
+
+    unmount();
+    render(<RecipeCard meal={meal} isFavorite />);
+
+    expect(
+      screen.getByRole('button', { name: `Remove ${meal.strMeal} from favorites` }),
+    ).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('supports list layout', () => {

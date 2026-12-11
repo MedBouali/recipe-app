@@ -23,8 +23,30 @@ const navigation = [
   { label: 'My Cookbook', href: '/favorites' },
 ];
 
+function isValidImageSrc(src: string | null | undefined): src is string {
+  if (!src) {
+    return false;
+  }
+
+  if (src.startsWith('/')) {
+    return !src.startsWith('//');
+  }
+
+  try {
+    const url = new URL(src);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch (error) {
+    if (error instanceof TypeError) {
+      return false;
+    }
+
+    throw error;
+  }
+}
+
 export function Header({ user }: HeaderProps) {
   const pathname = usePathname();
+  const userImage = isValidImageSrc(user?.image) ? user.image : null;
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-cream/95 backdrop-blur-md">
@@ -89,9 +111,9 @@ export function Header({ user }: HeaderProps) {
                 aria-label="User menu"
                 className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full border border-border bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden"
               >
-                {user.image ? (
+                {userImage ? (
                   <Image
-                    src={user.image}
+                    src={userImage}
                     alt=""
                     width={40}
                     height={40}

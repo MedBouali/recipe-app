@@ -4,10 +4,12 @@ import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { RecipeImage } from '@/components/ui/recipe-image';
+import { FavoriteButton } from '@/features/favorites/components/FavoriteButton';
 import type { Meal } from '@/types/meal';
 
 interface RecipeDetailsProps {
   meal: Meal;
+  isFavorite?: boolean;
 }
 
 function getIngredients(meal: Meal) {
@@ -22,7 +24,7 @@ function getIngredients(meal: Meal) {
   }).filter(({ ingredient }) => ingredient);
 }
 
-export function RecipeDetails({ meal }: RecipeDetailsProps) {
+export function RecipeDetails({ meal, isFavorite = false }: RecipeDetailsProps) {
   const ingredients = getIngredients(meal);
   const tags = meal.strTags?.split(',').map((tag) => tag.trim()).filter(Boolean) ?? [];
   const instructions = meal.strInstructions
@@ -70,6 +72,16 @@ export function RecipeDetails({ meal }: RecipeDetailsProps) {
           <p className="mt-6 text-sm leading-7 text-muted">
             Get everything ready and follow the instructions below to prepare this delicious recipe.
           </p>
+
+          <FavoriteButton
+            recipe={{
+              recipeId: meal.idMeal,
+              recipeImage: meal.strMealThumb,
+              recipeName: meal.strMeal,
+            }}
+            initialIsFavorite={isFavorite}
+            className="mt-6 max-w-sm"
+          />
         </div>
       </header>
 
