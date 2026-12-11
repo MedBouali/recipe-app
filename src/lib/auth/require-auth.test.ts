@@ -18,14 +18,10 @@ vi.mock('next/navigation', () => ({
 }));
 
 describe('requireAuth', () => {
-  it('redirects unauthenticated users to sign-in with the return path', async () => {
+  it('redirects unauthenticated users to the login page', async () => {
     vi.mocked(auth).mockResolvedValue(null as never);
 
-    await expect(requireAuth('/favorites')).rejects.toThrow(
-      'Redirected to /api/auth/signin?callbackUrl=%2Ffavorites',
-    );
-    expect(redirectMock).toHaveBeenCalledWith(
-      '/api/auth/signin?callbackUrl=%2Ffavorites',
-    );
+    await expect(requireAuth()).rejects.toThrow('Redirected to /login');
+    expect(redirectMock).toHaveBeenCalledWith('/login');
   });
 });

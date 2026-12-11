@@ -1,11 +1,11 @@
 import { auth } from '@/auth';
 import { redirect } from 'next/navigation';
 
-export async function requireAuth(returnTo = '/') {
+export async function requireAuth() {
   const session = await auth();
 
   if (!session?.user?.id) {
-    redirect(`/api/auth/signin?callbackUrl=${encodeURIComponent(returnTo)}`);
+    redirect('/login');
   }
 
   return session;

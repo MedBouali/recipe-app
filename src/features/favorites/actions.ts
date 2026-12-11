@@ -43,7 +43,7 @@ function revalidateFavoritePages() {
 }
 
 export async function removeFavoriteAction(favoriteId: string): Promise<RemoveFavoriteResult> {
-  const session = await requireAuth('/favorites');
+  const session = await requireAuth();
 
   if (!favoriteId) {
     return { success: false, message: 'We could not identify this saved recipe.' };
